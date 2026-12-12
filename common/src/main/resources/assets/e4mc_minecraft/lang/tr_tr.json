@@ -1,0 +1,10 @@
+{
+    "text.e4mc_minecraft.domainAssigned": "Yerel oyun [%s] adresinden erişime açıldı",
+    "text.e4mc_minecraft.closeServer": "Yerel oyun dışarıdan erişime kapatıldı",
+    "text.e4mc_minecraft.serverAlreadyClosed": "Yerel oyun dışarıdan erişime açık değil",
+    "text.e4mc_minecraft.clickToStop": " (Paylaşımı durdurmak için tıkla)",
+    "text.e4mc_minecraft.error": "e4mc'de bir hata oluştu",
+    "text.e4mc_minecraft.doctor.start": "Sorun giderme raporu hazırlanıyor. Lütfen bekle.",
+    "text.e4mc_minecraft.poisonpill.badurl": "e4mc bilinmeyen bir kaynaktan indirilmiş. Bu kopya eski ya da değiştirilmiş olabilir.",
+    "text.e4mc_minecraft.hiddenDomain": "adres gizli, kopyalamak için tıkla"
+}
