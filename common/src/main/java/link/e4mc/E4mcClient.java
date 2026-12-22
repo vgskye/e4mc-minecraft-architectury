@@ -38,12 +38,12 @@ public class E4mcClient {
         }
         dispatcher.register(
                 Commands.literal("e4mc")
-                        .requires(src -> {
+                        .requires(Mirror.wrapCommandRequirement(src -> {
                             if (src.getServer() == null) {
                                 return false;
                             }
                             if (src.getServer().isDedicatedServer()) {
-                                return src.hasPermission(4);
+                                return Mirror.hasOwnerPermission(src);
                             } else {
                                 try {
                                     return Mirror.isSingleplayerOwner(src.getServer(), src.getPlayerOrException());
@@ -51,7 +51,7 @@ public class E4mcClient {
                                     return false;
                                 }
                             }
-                        })
+                        }, null))
                         .then(Commands.literal("stop").executes(ctx -> {
                             if ((session != null) && (session.state != QuiclimeSession.State.STOPPED)) {
                                 session.stop();
@@ -81,7 +81,7 @@ public class E4mcClient {
                             }
                             return 1;
                         }))
-                        .then(Commands.literal("conninfo").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
+                        .then(Commands.literal("conninfo").then(Commands.argument("player", Mirror.entityArgumentPlayer()).executes(ctx -> {
                             var diag = ((DialtoneConnectionExtensions) ((ServerCommonPacketListenerImplAccessor) EntityArgument.getPlayer(ctx, "player").connection).getConnection()).e4mc$connInfo();
                             LOGGER.info("e4mc connection information report:\n{}", diag);
                             Mirror.sendSuccessToSource(ctx.getSource(), Mirror.literal(diag));

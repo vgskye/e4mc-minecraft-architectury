@@ -1,8 +1,11 @@
 package link.e4mc;
 
+import com.mojang.brigadier.arguments.ArgumentType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -14,6 +17,7 @@ import net.minecraft.server.players.PlayerList;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -276,6 +280,87 @@ public class Mirror {
             } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException ignored) {}
         }
         throw new RuntimeException("Could not locate any way to call setUsingWhitelist!");
+    }
+
+    public static ArgumentType<?> entityArgumentPlayer() {
+        try {
+            return EntityArgument.player();
+        } catch (NoSuchMethodError ignored) {
+            for (String methodName : new String[]{"player", "method_9305", "m_91466_"}) {
+                try {
+                    Method method = EntityArgument.class.getMethod(methodName);
+                    return (ArgumentType<?>) method.invoke(null);
+                } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException | ClassCastException ignored2) {}
+            }
+            throw new RuntimeException("Could not locate EntityArgument.player()!");
+        }
+    }
+
+    public static boolean hasOwnerPermission(CommandSourceStack src) {
+        try {
+            return src.hasPermission(4);
+        } catch (NoSuchMethodError ignored) {
+            try {
+                Class<?> levelsClass = Class.forName("net.minecraft.commands.CommandPermissionLevels");
+                Object level;
+                try {
+                    level = levelsClass.getField("LEVEL_OWNERS").get(null);
+                } catch (NoSuchFieldException e) {
+                    level = levelsClass.getField("LEVEL_ADMINS").get(null);
+                }
+                Class<?> permCheckClass = Class.forName("net.minecraft.server.permissions.PermissionCheck");
+                Method hasPerm = Commands.class.getMethod("hasPermission", permCheckClass);
+                @SuppressWarnings("unchecked")
+                java.util.function.Predicate<CommandSourceStack> pred =
+                        (java.util.function.Predicate<CommandSourceStack>) hasPerm.invoke(null, level);
+                return pred.test(src);
+            } catch (Throwable ignored2) {
+                return false;
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static Predicate<CommandSourceStack> wrapCommandRequirement(
+            Predicate<CommandSourceStack> predicate,
+            Predicate<CommandSourceStack> vanillaFallback
+    ) {
+        try {
+            Class.forName("net.minecraft.commands.CommandBox");
+        } catch (ClassNotFoundException e) {
+            // Minecraft < 26.4: raw Predicate<CommandSourceStack> is accepted directly.
+            return predicate;
+        }
+        // Minecraft 26.4+: CommandBox rejects arbitrary lambdas in .requires(...).
+        // Prefer Fabric's PermissionPredicates.custom(...) when available.
+        try {
+            Class<?> permPredsClass = Class.forName("net.fabricmc.fabric.api.permission.v1.PermissionPredicates");
+            Class<?> permCtxClass = Class.forName("net.fabricmc.fabric.api.permission.v1.PermissionContext");
+            Class<?> keyClass = Class.forName("net.fabricmc.fabric.api.permission.v1.PermissionContext$Key");
+            Object cssKey = permCtxClass.getField("COMMAND_SOURCE_STACK").get(null);
+            Method getMethod = permCtxClass.getMethod("get", keyClass);
+            Method customMethod = permPredsClass.getMethod("custom", Predicate.class, boolean.class);
+            Predicate<Object> ctxPred = ctx -> {
+                try {
+                    Object src = getMethod.invoke(ctx, cssKey);
+                    return src instanceof CommandSourceStack css && predicate.test(css);
+                } catch (Throwable ignored) {
+                    return false;
+                }
+            };
+            return (Predicate<CommandSourceStack>) customMethod.invoke(null, ctxPred, false);
+        } catch (Throwable ignored) {
+        }
+        // Non-Fabric 26.4+ fallback: use vanilla PermissionProviderCheck so CommandBox never throws.
+        if (vanillaFallback != null) {
+            return vanillaFallback;
+        }
+        try {
+            Class<?> ppcClass = Class.forName("net.minecraft.server.permissions.PermissionProviderCheck");
+            return (Predicate<CommandSourceStack>) ppcClass.getField("ALWAYS_PASS").get(null);
+        } catch (Throwable ignored) {
+            return predicate;
+        }
     }
 
     public static void addMessage(Component message) {
