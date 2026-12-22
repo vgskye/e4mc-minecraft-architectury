@@ -1,6 +1,7 @@
 {
   "required": true,
   "package": "link.e4mc.mixin",
+  "plugin": "link.e4mc.mixin.E4mcMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "mixins": [

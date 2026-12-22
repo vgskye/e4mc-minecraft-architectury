@@ -16,13 +16,13 @@ import java.util.function.Predicate;
 public class WhitelistCommandMixin {
     @Redirect(method = "register", at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/builder/LiteralArgumentBuilder;requires(Ljava/util/function/Predicate;)Lcom/mojang/brigadier/builder/ArgumentBuilder;"))
     private static ArgumentBuilder<CommandSourceStack, LiteralArgumentBuilder<CommandSourceStack>> allowOwner(LiteralArgumentBuilder<CommandSourceStack> instance, Predicate<CommandSourceStack> predicate) {
-        return instance.requires(src -> {
+        return instance.requires(Mirror.wrapCommandRequirement(src -> {
             try {
                 if (Mirror.isSingleplayerOwner(src.getServer(), src.getPlayerOrException()))
                     return true;
             } catch (CommandSyntaxException ignored) {
             }
             return predicate.test(src);
-        });
+        }, predicate));
     }
 }
