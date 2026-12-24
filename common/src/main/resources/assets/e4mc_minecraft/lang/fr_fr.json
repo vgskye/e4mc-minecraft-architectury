@@ -1,7 +1,10 @@
 {
-    "text.e4mc_minecraft.domainAssigned": "Jeu local hébergé sur le domaine [%s]",
-    "text.e4mc_minecraft.closeServer": "Le jeu local n'est plus hébergé publiquement",
-    "text.e4mc_minecraft.serverAlreadyClosed": "Le jeu local n'est pas hébergé publiquement",
+    "text.e4mc_minecraft.domainAssigned": "Partie locale hébergé sur le domaine [%s]",
+    "text.e4mc_minecraft.closeServer": "La partie locale n'est plus hébergé publiquement",
+    "text.e4mc_minecraft.serverAlreadyClosed": "La partie locale n'est pas hébergé publiquement",
     "text.e4mc_minecraft.clickToStop": " (Cliquez ici pour arrêter)",
-    "text.e4mc_minecraft.error": "Une erreur s'est produite dans e4mc"
+    "text.e4mc_minecraft.error": "Une erreur s'est produite dans e4mc",
+    "text.e4mc_minecraft.doctor.start": "Génération d’informations de dépannage. Veuillez patienter.",
+    "text.e4mc_minecraft.poisonpill.badurl": "e4mc a été téléchargé depuis une source inconnue. Cette copie d’e4mc peut être obsolète ou avoir été modifiée.",
+    "text.e4mc_minecraft.hiddenDomain": "masqué, cliquez pour copier"
 }
