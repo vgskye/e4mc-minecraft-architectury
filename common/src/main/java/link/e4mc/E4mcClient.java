@@ -74,7 +74,7 @@ public class E4mcClient {
                             return 1;
                         }))
                         .then(Commands.literal("restart").executes(ctx -> {
-                            if ((session != null) && (session.state != QuiclimeSession.State.STARTED)) {
+                            if (session != null) {
                                 session.stop();
                                 session = new QuiclimeSession(session.handler, session.group);
                                 session.startAsync();
